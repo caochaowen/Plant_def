@@ -1,0 +1,4 @@
+res://scenes/ui/shop_card/shop_card.gd
+res://scenes/ui/shop_card/shop_card.tscn
+res://scenes/ui/upgrade_card/upgrade_card.gd
+res://scenes/ui/upgrade_card/upgrade_card.tscn

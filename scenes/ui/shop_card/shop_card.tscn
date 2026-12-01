@@ -1,10 +1,24 @@
-[gd_scene load_steps=9 format=3 uid="uid://csmrkxii0a74i"]
+[gd_scene load_steps=11 format=3 uid="uid://csmrkxii0a74i"]
 
 [ext_resource type="Script" uid="uid://dmth1jvsxfqh7" path="res://scenes/ui/shop_card/shop_card.gd" id="1_32l3b"]
 [ext_resource type="StyleBox" uid="uid://dn43vff5bgab1" path="res://styles/common_style.tres" id="1_b8qnx"]
 [ext_resource type="Texture2D" uid="uid://cyh23wqn8vcac" path="res://assets/sprites/Weapons/Icons/weapon_punch_icon.png" id="3_7csgf"]
 [ext_resource type="PackedScene" uid="uid://fbgjpc1m3ig1" path="res://scenes/ui/custom_button/custom_buttom.tscn" id="4_xkf66"]
 [ext_resource type="Texture2D" uid="uid://chm4srsn6xd8y" path="res://assets/sprites/Gold/gold_1.png" id="5_moip7"]
+[ext_resource type="Shader" path="res://shaders/balatro_card_hover.gdshader" id="6_balatro"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_balatro"]
+resource_local_to_scene = true
+shader = ExtResource("6_balatro")
+shader_parameter/mouse_screen_pos = Vector2(0, 0)
+shader_parameter/hovering = 0.0
+shader_parameter/screen_scale = 1.0
+shader_parameter/card_center = Vector2(160, 200)
+shader_parameter/card_size = Vector2(320, 400)
+shader_parameter/tilt_strength = 10.0
+shader_parameter/hover_lift = 8.0
+shader_parameter/sheen_strength = 0.16
+shader_parameter/sheen_color = Color(1, 0.98, 0.92, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h66gf"]
 content_margin_left = 0.0
@@ -25,13 +39,16 @@ font_size = 24
 font_size = 40
 
 [node name="ShopCard" type="Panel"]
+material = SubResource("ShaderMaterial_balatro")
 custom_minimum_size = Vector2(320, 400)
 offset_right = 40.0
 offset_bottom = 40.0
+pivot_offset = Vector2(160, 200)
 theme_override_styles/panel = ExtResource("1_b8qnx")
 script = ExtResource("1_32l3b")
 
 [node name="MarginContainer" type="MarginContainer" parent="."]
+use_parent_material = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -44,9 +61,11 @@ theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 16
 
 [node name="Control" type="Control" parent="MarginContainer"]
+use_parent_material = true
 layout_mode = 2
 
 [node name="ItemBG" type="Panel" parent="MarginContainer/Control"]
+use_parent_material = true
 custom_minimum_size = Vector2(100, 100)
 layout_mode = 0
 offset_right = 40.0
@@ -55,6 +74,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_h66gf")
 
 [node name="ItemIcon" type="TextureRect" parent="MarginContainer/Control"]
 unique_name_in_owner = true
+use_parent_material = true
 custom_minimum_size = Vector2(100, 100)
 layout_mode = 0
 offset_right = 40.0
@@ -65,6 +85,7 @@ stretch_mode = 5
 
 [node name="ItemName" type="Label" parent="MarginContainer/Control"]
 unique_name_in_owner = true
+use_parent_material = true
 layout_mode = 0
 offset_left = 118.0
 offset_right = 158.0
@@ -74,6 +95,7 @@ label_settings = SubResource("LabelSettings_6673v")
 
 [node name="ItemType" type="Label" parent="MarginContainer/Control"]
 unique_name_in_owner = true
+use_parent_material = true
 layout_mode = 0
 offset_left = 118.0
 offset_top = 39.0
@@ -84,6 +106,7 @@ label_settings = SubResource("LabelSettings_6673v")
 
 [node name="ItemDescription" type="RichTextLabel" parent="MarginContainer/Control"]
 unique_name_in_owner = true
+use_parent_material = true
 custom_minimum_size = Vector2(288, 186)
 layout_mode = 1
 anchors_preset = 7
@@ -106,6 +129,7 @@ bbcode_enabled = true
 text = "description"
 
 [node name="BuyButtom" parent="MarginContainer/Control" instance=ExtResource("4_xkf66")]
+use_parent_material = true
 custom_minimum_size = Vector2(240, 70)
 layout_mode = 1
 offset_left = -120.0
@@ -114,6 +138,7 @@ offset_right = 120.0
 text = ""
 
 [node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/Control/BuyButtom"]
+use_parent_material = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -123,6 +148,7 @@ grow_vertical = 2
 alignment = 1
 
 [node name="TextureRect" type="TextureRect" parent="MarginContainer/Control/BuyButtom/HBoxContainer"]
+use_parent_material = true
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 texture = ExtResource("5_moip7")
@@ -131,6 +157,7 @@ stretch_mode = 5
 
 [node name="CoinsLabel" type="Label" parent="MarginContainer/Control/BuyButtom/HBoxContainer"]
 unique_name_in_owner = true
+use_parent_material = true
 layout_mode = 2
 text = "30"
 label_settings = SubResource("LabelSettings_s6itt")

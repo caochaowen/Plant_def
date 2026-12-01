@@ -4,34 +4,73 @@
 [ext_resource type="StyleBox" uid="uid://dn43vff5bgab1" path="res://styles/common_style.tres" id="1_v41mk"]
 [ext_resource type="Texture2D" uid="uid://dn68qq5evmvwa" path="res://assets/sprites/Upgrades/12.png" id="3_kjnsj"]
 [ext_resource type="PackedScene" uid="uid://fbgjpc1m3ig1" path="res://scenes/ui/custom_button/custom_buttom.tscn" id="4_oy0iu"]
+[ext_resource type="Shader" path="res://shaders/balatro_card_hover.gdshader" id="5_balatro"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_balatro"]
+resource_local_to_scene = true
+shader = ExtResource("5_balatro")
+shader_parameter/mouse_screen_pos = Vector2(0, 0)
+shader_parameter/hovering = 0.0
+shader_parameter/screen_scale = 1.0
+shader_parameter/card_center = Vector2(160, 200)
+shader_parameter/card_size = Vector2(320, 400)
+shader_parameter/tilt_strength = 10.0
+shader_parameter/hover_lift = 8.0
+shader_parameter/sheen_strength = 0.16
+shader_parameter/sheen_color = Color(1, 0.98, 0.92, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h66gf"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.294118, 0.294118, 0.294118, 0.784314)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
 
 [sub_resource type="LabelSettings" id="LabelSettings_w4p5w"]
-font_size = 28
+font_size = 24
 
 [node name="UpgradeCard" type="Panel" unique_id=201627956]
-custom_minimum_size = Vector2(300, 220)
+material = SubResource("ShaderMaterial_balatro")
+custom_minimum_size = Vector2(320, 400)
 offset_right = 40.0
 offset_bottom = 40.0
+pivot_offset = Vector2(160, 200)
 theme_override_styles/panel = ExtResource("1_v41mk")
 script = ExtResource("1_7erta")
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=1559354487]
+use_parent_material = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 8
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
 
 [node name="Control" type="Control" parent="MarginContainer" unique_id=2134707841]
+use_parent_material = true
 layout_mode = 2
+
+[node name="ItemBG" type="Panel" parent="MarginContainer/Control"]
+use_parent_material = true
+custom_minimum_size = Vector2(100, 100)
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_h66gf")
 
 [node name="Icon" type="TextureRect" parent="MarginContainer/Control" unique_id=1461038148]
 unique_name_in_owner = true
+use_parent_material = true
 custom_minimum_size = Vector2(100, 100)
 layout_mode = 0
 offset_right = 40.0
@@ -42,32 +81,56 @@ stretch_mode = 5
 
 [node name="Name" type="Label" parent="MarginContainer/Control" unique_id=1762215242]
 unique_name_in_owner = true
+use_parent_material = true
 layout_mode = 0
-offset_left = 100.0
-offset_top = 10.0
-offset_right = 293.0
-offset_bottom = 48.6667
+offset_left = 118.0
+offset_right = 158.0
+offset_bottom = 19.3333
 text = "damage"
 label_settings = SubResource("LabelSettings_w4p5w")
-vertical_alignment = 1
 
-[node name="Description" type="Label" parent="MarginContainer/Control" unique_id=2111198636]
+[node name="ItemType" type="Label" parent="MarginContainer/Control"]
 unique_name_in_owner = true
-modulate = Color(0.827451, 0.909804, 0.172549, 1)
+use_parent_material = true
 layout_mode = 0
-offset_left = 100.0
-offset_top = 56.0
-offset_right = 293.0
-offset_bottom = 94.6667
-text = "+ 1"
+offset_left = 118.0
+offset_top = 39.0
+offset_right = 158.0
+offset_bottom = 58.3333
+text = "UPGRADE"
 label_settings = SubResource("LabelSettings_w4p5w")
-vertical_alignment = 1
+
+[node name="Description" type="RichTextLabel" parent="MarginContainer/Control" unique_id=2111198636]
+unique_name_in_owner = true
+use_parent_material = true
+modulate = Color(0.827451, 0.909804, 0.172549, 1)
+custom_minimum_size = Vector2(288, 186)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -144.0
+offset_top = -262.0
+offset_right = 144.0
+offset_bottom = -76.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_font_sizes/bold_italics_font_size = 24
+theme_override_font_sizes/italics_font_size = 24
+theme_override_font_sizes/mono_font_size = 24
+theme_override_font_sizes/normal_font_size = 24
+theme_override_font_sizes/bold_font_size = 24
+bbcode_enabled = true
+text = "+ 1"
 
 [node name="CustomButtom" parent="MarginContainer/Control" unique_id=1342783108 instance=ExtResource("4_oy0iu")]
-custom_minimum_size = Vector2(260, 0)
+use_parent_material = true
+custom_minimum_size = Vector2(240, 70)
 layout_mode = 1
-offset_left = -130.0
-offset_top = -66.0
-offset_right = 130.0
+offset_left = -120.0
+offset_top = -70.0
+offset_right = 120.0
 
 [connection signal="pressed" from="MarginContainer/Control/CustomButtom" to="." method="_on_custom_buttom_pressed"]

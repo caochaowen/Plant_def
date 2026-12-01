@@ -47,8 +47,14 @@ func _make_timer() -> Timer:
 
 ## 尝试施放技能 1（Q）。
 func try_cast_skill_1() -> void:
+	if not _can_cast_skill_1():
+		return
 	_try_cast(_skill_1_timer, skill_1_cooldown, skill_1_stamina_cost, _execute_skill_1)
 
+## 子类可重写：技能 1 的额外施放条件（默认允许）。
+func _can_cast_skill_1() -> bool:
+	return true
+	
 
 ## 尝试施放技能 2（E）。
 func try_cast_skill_2() -> void:

@@ -147,6 +147,17 @@ var main_player_selected: UnitStats
 ## 玩家在角色选择界面选中的初始武器（ItemWeapon）。由 SelectionPanel._on_weapon_selected 赋值。
 var main_weapon_selected: ItemWeapon
 
+## 波间/商店阶段标记：true 时波计时/刷怪停止，商店/升级 UI 打开。
+## 注意：此标记**不冻结敌人**（敌人照常移动，只是被安全区挡住）。
+## 玩家走出老板安全区后，由 Arena 置 false 并开启下一波。
+var shop_phase := false
+
+## 当前商店老板的引用（由 Arena.spawn_shopkeeper 赋值）。
+## 供敌人 get_move_direction() 读取安全区中心，做"远离老板"的斥力。
+var shopkeeper: Shopkeeper
+
+
+
 ## 当前已装备的武器数据列表（Array[ItemWeapon]）。
 ## 由 ShopPanel / Arena 在装备、购买、合成、出售武器时维护。
 var equipped_weapons: Array[ItemWeapon]
@@ -311,6 +322,12 @@ func select_items_for_offer(item_pool: Array, current_wave: int, config: Diction
 
 	# offered_items 存放最终选出的物品，初始为空。
 	var offered_items: Array = []
+	
+	# 兜底 1：目标数量不超过池子里实际能提供的不同物品数
+	var target_count := mini(4, item_pool.size())
+	# 兜底 2：最多尝试 target_count * 20 次，任何意外都不会死循环
+	var max_attempts := target_count * 20
+	
 	# 循环直到凑满 4 个物品。
 	while offered_items.size() < 4:
 		# randf() 生成 [0,1) 随机浮点数，用于确定本次抽到的品质。
@@ -337,7 +354,10 @@ func select_items_for_offer(item_pool: Array, current_wave: int, config: Diction
 			# filter() 返回 item_pool 中满足条件的子数组；这里的 lambda 匿名函数
 			# `func(item): return item.item_tier == current_search_tier_index`
 			# 用于筛选出 item_tier 等于当前检索品质的所有物品。
-			potential_items = item_pool.filter(func(item: ItemBase): return item.item_tier == current_search_tier_index)
+			# 兜底 3：过滤时排除已选过的物品，让"降级回退"在
+			# "该品质已抽完"时也能继续往低品质找
+			potential_items = item_pool.filter(func(item: ItemBase):
+				return item.item_tier == current_search_tier_index and not offered_items.has(item))
 
 			# 若该品质仍为空，品质索引 -1 继续向更低品质搜索。
 			if potential_items.is_empty():

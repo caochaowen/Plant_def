@@ -12,8 +12,9 @@ class_name ShopPanel
 
 
 ## 信号：玩家点击"下一波"。连接到 Arena._on_shop_panel_on_shop_next_wave。
-signal on_shop_next_wave
+signal on_shop_leave  
 
+signal on_forge_pressed
 
 ## 商店卡片场景（ShopCard）预加载。
 const SHOP_CARD_SCENE = preload("uid://csmrkxii0a74i")
@@ -50,6 +51,7 @@ const SHOP_CARD_SCENE = preload("uid://csmrkxii0a74i")
 
 ## 当前选中的武器卡片（ItemCard），用于合成/出售操作目标。
 var context_card: ItemCard
+
 
 
 ## 函数说明：就绪时清空被动栏与武器栏。
@@ -106,14 +108,7 @@ func create_item_weapon(weapon: ItemWeapon) -> void:
 	card.item = weapon
 
 
-## 函数说明："下一波"按钮回调，发出进入下一波信号。
-## 被谁调用：由"下一波"按钮的 pressed 信号触发。
-## 调用了：SoundManager.play_sound()、on_shop_next_wave.emit()。
-func _on_new_wave_button_pressed() -> void:
-	# 播放 UI 音效。
-	SoundManager.play_sound(SoundManager.Sound.UI)
-	# 发出进入下一波信号（Arena 收到后隐藏商店并 start_new_wave）。
-	on_shop_next_wave.emit()
+
 
 
 ## 函数说明：商品购买回调，按类型处理武器/被动道具。
@@ -260,3 +255,13 @@ func _on_sell_button_pressed() -> void:
 
 	# 把售价累加到全局金币。
 	Global.coins += coins
+
+
+func _on_forge_button_pressed() -> void:
+	SoundManager.play_sound(SoundManager.Sound.UI)
+	on_forge_pressed.emit()
+
+
+func _on_leave_button_pressed() -> void:
+	SoundManager.play_sound(SoundManager.Sound.UI)
+	on_shop_leave.emit()       # → Arena 关闭商店、恢复玩家移动

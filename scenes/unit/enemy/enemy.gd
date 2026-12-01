@@ -36,6 +36,12 @@ var knockback_dir: Vector2
 ## 击退力度（标量）。
 var knockback_power: float
 
+## 安全区斥力峰值（相对追击速度的倍率）。越大敌人越难靠近老板。
+@export var safe_zone_push_strength := 6.0
+
+## 在安全区半径之外、提前多少像素开始往外推（缓冲带）。
+@export var safe_zone_buffer := 120.0
+
 
 ## 函数说明：每帧处理敌人移动逻辑。
 ## 被谁调用：由 Godot 引擎每帧调用。
@@ -78,6 +84,18 @@ func get_move_direction() -> Vector2:
 			# normalized() 取单位方向；vector.length() 是距离；flock_push 是分离强度。
 			# 距离越近，分离力越强（除以距离），推动敌人彼此散开。
 			direction += flock_push * vector.normalized() / vector.length()
+
+
+	# ★ 新增：远离商店老板安全区（敌人无法靠近老板）
+	if is_instance_valid(Global.shopkeeper):
+		var keeper := Global.shopkeeper
+		var to_keeper := global_position - keeper.global_position   # 从老板指向自己
+		var dist := to_keeper.length()
+		var limit := keeper.safe_radius + safe_zone_buffer          # 斥力生效边界
+		if dist < limit and dist > 0.001:
+			# t：0（刚进入缓冲带）→ 1（贴到老板）；斥力从 0 平滑升到峰值
+			var t := 1.0 - (dist / limit)
+			direction += to_keeper.normalized() * (safe_zone_push_strength * t)
 
 	# 返回叠加分离后的移动方向。
 	return direction

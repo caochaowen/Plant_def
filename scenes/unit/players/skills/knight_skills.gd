@@ -1,16 +1,7 @@
-extends CharacterSkills
+extends SquashSkills
 class_name KnightSkills
 ## Brawler 技能：Q 狂暴（临时增伤），E 战吼（范围伤害 + 击退）。
 
-
-## Q 狂暴：临时提升伤害，5 秒后还原。
-func _execute_skill_1() -> void:
-	var bonus := 5.0
-	player.stats.damage += bonus
-	# 5 秒后撤销增益。
-	await get_tree().create_timer(5.0).timeout
-	if is_instance_valid(player):
-		player.stats.damage -= bonus
 
 
 ## E 战吼：对周围敌人造成范围伤害并击退。

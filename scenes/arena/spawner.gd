@@ -218,15 +218,7 @@ func _on_spawn_timer_timeout() -> void:
 ## 调用了：Global.get_harvesting_coins()、on_wave_completed.emit()、
 ##        clear_enemies()、update_enemies_new_wave()。
 func _on_wave_timer_timeout() -> void:
-	# 暂停游戏（冻结敌人/玩家/武器等每帧逻辑）。
-	Global.game_paused = true
-	# 结算本波收获的金币。
-	Global.get_harvesting_coins()
-	# 发出 on_wave_completed 信号，Arena 收到后会走"清理→显示升级"流程。
-	on_wave_completed.emit()
-	# 停止刷怪定时器（本波不再刷怪）。
+	# ★ 不再 game_paused、不再 clear_enemies、不再 update_enemies_new_wave
+	#   （收获结算与敌人成长都移到 Arena.start_new_wave 统一做）
 	spawn_timer.stop()
-	# 清除在场敌人。
-	clear_enemies()
-	# 让敌人属性按波成长（为下一波做准备）。
-	update_enemies_new_wave()
+	on_wave_completed.emit()   # → Arena 瞬移玩家 + 开商店

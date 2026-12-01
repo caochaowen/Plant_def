@@ -63,8 +63,12 @@ var move_dir: Vector2
 ## 是否正在冲刺。
 var is_dashing := false
 
+## 窝瓜跳砸期间锁定玩家操作；锁定时忽略移动、冲刺与新的技能输入。
+var is_skill_locked := false
+
 ## 冲刺是否可用（配合冷却计时器）。
 var dash_available := true
+
 
 
 ## 函数说明：就绪时调用父类初始化并设置冲刺计时器时长。
@@ -85,6 +89,15 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	# 游戏暂停时冻结玩家操作。
 	if Global.game_paused: return
+		  # 商店阶段软锁：不处理移动/冲刺/技能输入
+	
+	# 技能锁定（跳跃/下砸）期间：忽略移动、冲刺与新的技能输入。
+	# 注意：不要调用 update_animations()——跳跃期间 AnimationPlayer 已被 stop()，
+	# 重新 play("idle") 会覆盖脚本正在控制的 Sprite.position.y（腾空高度）。
+	if is_skill_locked:
+		move_dir = Vector2.ZERO
+		regen_stamina(delta)   # 跳跃期间体力照常回复（可选）
+		return
 
 	# Input.get_vector(左, 右, 上, 下) 读取四个方向动作，合成一个方向向量（长度 ≤1），
 	# 存储到 move_dir 表示当前输入方向。

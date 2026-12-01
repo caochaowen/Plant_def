@@ -17,6 +17,9 @@ signal on_interact
 @export var interact_distance := 120.0
 
 
+## 安全区半径（像素）：敌人被斥力挡在此半径之外，玩家可自由进出。
+@export var safe_radius := 300.0
+
 ## 交互提示标签（"按空格打开商店"）。
 @onready var interact_label: Label = $InteractLabel
 

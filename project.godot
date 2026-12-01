@@ -14,7 +14,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 [application]
 
-config/name="Brotato Clone (4.5)"
+config/name="plant_dafand_agent"
 run/main_scene="uid://bjhraywhhpn3h"
 config/features=PackedStringArray("4.6", "Mobile")
 config/icon="res://icon.svg"

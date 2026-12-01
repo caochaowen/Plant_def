@@ -227,27 +227,17 @@ func collect_gold() -> void:
 
 ### 9.1 商店面板加「煅体」按钮（右上角）
 
-`scenes/ui/shop_panel/shop_panel.tscn` 在 `MarginContainer/Control` 下加按钮：
+在编辑器中打开 `scenes/ui/shop_panel/shop_panel.tscn`，全部用面板可视化操作完成（**不要手写 tscn**）：
 
-```text
-[node name="ForgeButton" type="Button" parent="MarginContainer/Control"]
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -240.0
-offset_top = 15.0
-offset_right = -40.0
-offset_bottom = 95.0
-theme_override_font_sizes/font_size = 40
-text = "煅体"
-```
+1. **选中父节点**：在「场景」面板里点选 `MarginContainer/Control` 节点。
+2. **添加按钮**：右键该节点 → `添加子节点`（Add Child Node）→ 搜索 `Button` → 点「创建」。
+3. **重命名**：在场景面板里双击新按钮，改名为 `ForgeButton`。
+4. **设锚点（右上角）**：保持按钮选中，点 2D 视口顶部工具栏的「布局」（Layout）下拉 → 选 `右上角`（Top Right）。按钮四角会吸附到父节点右上角。
+5. **设位置与尺寸**：在「检查器」（Inspector）里填偏移量——`offset_left = -240`、`offset_top = 15`、`offset_right = -40`、`offset_bottom = 95`（即离右边 40、离上边 15，按钮宽 200、高 80）。
+6. **设文字**：检查器里把 `text` 改成 `煅体`。
+7. **设字号**：检查器里展开 `主题覆盖`（Theme Overrides）→ `字号`（Font Sizes）→ 把 `font_size` 设为 `40`。
 
-末尾加连接：
-
-```text
-[connection signal="pressed" from="MarginContainer/Control/ForgeButton" to="." method="_on_forge_button_pressed"]
-```
+**连接信号（图形化）**：选中 `ForgeButton` → 在「节点」面板切到「信号」（Signals）标签 → 找到 `pressed()` → 双击 → 弹窗里目标保持为根节点 → 方法名填 `_on_forge_button_pressed` → 点「连接」。
 
 `scenes/ui/shop_panel/shop_panel.gd` 加：
 
@@ -261,29 +251,17 @@ func _on_forge_button_pressed() -> void:
 
 ### 9.2 升级面板加「商店」按钮（右下角）
 
-`scenes/ui/upgrade_panel/upgrade_panel.tscn` 根节点下加：
+在编辑器中打开 `scenes/ui/upgrade_panel/upgrade_panel.tscn`，同样全部用面板可视化操作：
 
-```text
-[node name="ShopButton" type="Button" parent="."]
-layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -240.0
-offset_top = -110.0
-offset_right = -40.0
-offset_bottom = -30.0
-theme_override_font_sizes/font_size = 40
-text = "商店"
-```
+1. **选中父节点**：在「场景」面板里点选根节点（`upgrade_panel`）。
+2. **添加按钮**：右键根节点 → `添加子节点` → 搜索 `Button` → 创建。
+3. **重命名**：双击新按钮，改名为 `ShopButton`。
+4. **设锚点（右下角）**：保持按钮选中，点 2D 视口顶部「布局」（Layout）下拉 → 选 `右下角`（Bottom Right）。
+5. **设位置与尺寸**：检查器里填——`offset_left = -240`、`offset_top = -110`、`offset_right = -40`、`offset_bottom = -30`（即离右边 40、离下边 30，宽 200、高 80）。
+6. **设文字**：`text` 改成 `商店`。
+7. **设字号**：`主题覆盖` → `字号` → `font_size = 40`。
 
-末尾加连接：
-
-```text
-[connection signal="pressed" from="ShopButton" to="." method="_on_shop_button_pressed"]
-```
+**连接信号（图形化）**：选中 `ShopButton` → 在「节点」面板「信号」标签 → 双击 `pressed()` → 目标保持根节点 → 方法名填 `_on_shop_button_pressed` → 连接。
 
 `scenes/ui/upgrade_panel/upgrade_panel.gd` 加：
 
@@ -595,8 +573,8 @@ scenes/ui/shop_card/*                      # 商品卡不变
   → shop_phase=false、收金币、敌人成长、玩家成长、wave_index+1、刷新老板(Global.shopkeeper)、开波
 波中：敌人追玩家，但被安全区斥力挡在老板外
   玩家走近老板按交互键 → Arena.open_shop（shop_phase=true、停刷怪/波计时、开商店）
-     ├─ 点「煅体」→ 切升级面板；选升级 → 返回商店；点「商店」→ 返回商店
-     └─ 点「离开」→ 关商店、恢复移动
+	 ├─ 点「煅体」→ 切升级面板；选升级 → 返回商店；点「商店」→ 返回商店
+	 └─ 点「离开」→ 关商店、恢复移动
   玩家走出安全区 → Arena._process 检测距离 > safe_radius → start_new_wave（下一波）
 
 自然波末：WaveTimer 超时

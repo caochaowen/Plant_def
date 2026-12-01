@@ -19,6 +19,7 @@ const UPGRADE_CARD_SCENE = preload("uid://b0nwu1370004c")
 ## 升级卡片容器（HBoxContainer）。
 @onready var items_container: HBoxContainer = %ItemsContainer
 
+signal on_shop_pressed
 
 ## 函数说明：根据当前波数生成升级选项卡片。
 ## 被谁调用：Arena.show_upgrades（波末）。
@@ -39,3 +40,8 @@ func load_upgrades(current_wave: int) -> void:
 		items_container.add_child(card_instance)
 		# 赋值 item_data（触发 setter 刷新显示）。
 		card_instance.item_data = random_upg
+
+
+func _on_shop_button_pressed() -> void:
+	SoundManager.play_sound(SoundManager.Sound.UI)
+	on_shop_pressed.emit()

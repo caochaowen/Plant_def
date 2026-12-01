@@ -70,6 +70,7 @@ var last_shopkeeper_pos := Vector2.ZERO
 
 
 
+
 ## 函数说明：场景就绪时连接全局信号到本地回调。
 ## 被谁调用：由 Godot 引擎在节点进入场景树时自动调用。
 ## 调用了：Global 信号的 connect()。
@@ -82,6 +83,9 @@ func _ready() -> void:
 	Global.on_upgrade_selected.connect(_on_upgrade_selected)
 	Global.on_create_heal_text.connect(_on_create_heal_text)
 	Global.on_enemy_died.connect(_on_enemy_died)
+	shop_panel.on_forge_pressed.connect(_on_shop_panel_forge_pressed)
+	upgrade_panel.on_shop_pressed.connect(_on_upgrade_panel_shop_pressed)
+	shop_panel.on_shop_leave.connect(_on_shop_leave)
 
 
 ## 函数说明：每帧刷新波次标签（波数 + 倒计时）。
@@ -90,6 +94,11 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	# 若游戏处于暂停（结算/商店/升级阶段），直接 return，暂停刷新 UI。
 	if Global.game_paused: return
+	# 商店阶段：玩家一旦走出老板安全区 → 结束商店、开启下一波
+	if Global.shop_phase and is_instance_valid(shopkeeper) and is_instance_valid(Global.player):
+		if Global.player.global_position.distance_to(shopkeeper.global_position) > shopkeeper.safe_radius:
+			start_new_wave()
+			return
 	# 用刷怪器返回的文本更新波数标签与波次倒计时标签的显示内容。
 	wave_index_label.text = spawner.get_wave_text()
 	wave_time_label.text = spawner.get_wave_timer_text()
@@ -128,8 +137,13 @@ func show_upgrades() -> void:
 ## 被谁调用：_on_shop_panel_on_shop_next_wave（商店点击下一波时）。
 ## 调用了：Global.player.update_player_new_wave()、spawner.start_wave()。
 func start_new_wave() -> void:
+	Global.shop_phase = false
 	# 解除游戏暂停，恢复战斗。
 	Global.game_paused = false
+	shop_panel.hide()
+	upgrade_panel.hide()
+	Global.get_harvesting_coins()        # 本波收获结算（移到这里）
+	spawner.update_enemies_new_wave()    # 敌人按波成长（移到这里）
 	# 玩家在新一波开始时成长（生命上限按波增加并重置当前生命）。
 	Global.player.update_player_new_wave()
 	# 波数 +1。
@@ -159,6 +173,15 @@ func clean_arena() -> void:
 	gold_list.clear()
 	# 清除所有剩余敌人（播放死亡动画后释放）。
 	spawner.clear_enemies()
+
+## 只把场上金币吸向金币袋，不再清敌人（敌人保留、自由移动）。
+func collect_gold() -> void:
+	if gold_list.size() > 0:
+		var target_center_pos := coins_bag.global_position + coins_bag.size / 2.0
+		for gold in gold_list:
+			if is_instance_valid(gold):
+				(gold as Coins).set_collection_target(target_center_pos)
+	gold_list.clear()
 
 
 ## 函数说明：在敌人死亡位置生成一枚金币。
@@ -218,15 +241,8 @@ func _on_create_heal_text(unit: Node2D, heal: float) -> void:
 ## 被谁调用：由 Global.on_upgrade_selected 信号触发（UpgradeCard 点选后）。
 ## 调用了：upgrade_panel.hide()、shop_panel.load_shop()、shop_panel.show()。
 func _on_upgrade_selected() -> void:
-	# 隐藏升级面板。
 	upgrade_panel.hide()
-	# 用当前波数加载商店商品。
-	#shop_panel.load_shop(spawner.wave_index)
-	# 显示商店面板。
-	#shop_panel.show()
-	
-	# ★ 不再自动打开商店，改为直接开始下一波（波开始时会刷商店老板）。
-	start_new_wave()
+	shop_panel.show()      # ★ 返回商店；下一波由离开安全区触发
 
 
 
@@ -236,17 +252,10 @@ func _on_upgrade_selected() -> void:
 ## 被谁调用：由 Spawner.on_wave_completed 信号触发（波计时结束）。
 ## 调用了：clean_arena()、get_tree().create_timer()、show_upgrades()。
 func _on_spawner_on_wave_completed() -> void:
-	# 若玩家尚未生成（理论上不会），直接返回，避免空引用。
 	if not Global.player: return
-	# 第一次清理：让金币飞向金币袋、清空剩余敌人。
-	clean_arena()
-	# get_tree().create_timer(1.0) 创建一个 1 秒定时器，await 其 timeout 信号，
-	# 即暂停本函数执行 1 秒，让金币收集动画有时间播放完。
-	await get_tree().create_timer(1.0).timeout
-	# 显示升级面板。
-	show_upgrades()
-	# 再次清理（确保 1 秒等待期间可能出现的敌人/金币也被清掉）。
-	clean_arena()
+	collect_gold()                                        # 收金币（不再清敌人）
+	Global.player.global_position = shopkeeper.global_position + Vector2(0, -120)  # 瞬移到老板安全区
+	open_shop()                                           # 开商店（shop_phase=true）
 
 
 ## 函数说明：ShopPanel.on_shop_next_wave 信号回调，商店"下一波"→ 开始新波。
@@ -310,6 +319,7 @@ func spawn_shopkeeper() -> void:
 	shopkeeper.global_position = get_random_shopkeeper_position()
 	# 连接交互信号 → 打开商店。
 	shopkeeper.on_interact.connect(_on_shopkeeper_interact)
+	Global.shopkeeper = shopkeeper   # 写入全局引用，供敌人读取安全区中心
 
 
 ## 函数说明：返回一个与上一波位置不同、且离出生点(0,0)有一定距离的随机位置。
@@ -333,12 +343,11 @@ func get_random_shopkeeper_position() -> Vector2:
 ## 被谁调用：_on_shopkeeper_interact。
 ## 调用了：shop_panel.load_shop()、shop_panel.show()。
 func open_shop() -> void:
-	# 暂停战斗，玩家在波中逛商店时不被打。
-	Global.game_paused = true
-	# 用当前波数加载商店商品。
-	shop_panel.load_shop(spawner.wave_index)
-	# 显示商店面板。
-	shop_panel.show()
+	Global.shop_phase = true              # ★ 进入商店阶段（不设 game_paused，敌人继续动）
+	spawner.spawn_timer.stop()            # 停止刷怪
+	spawner.wave_timer.stop()             # 停止波计时（避免商店阶段波又自然结束）
+	shop_panel.load_shop(spawner.wave_index)# 用当前波数加载商店商品。
+	shop_panel.show()# 显示商店面板。
 
 
 ## 函数说明：商店老板交互信号回调，打开商店。
@@ -346,3 +355,19 @@ func open_shop() -> void:
 ## 调用了：open_shop()。
 func _on_shopkeeper_interact() -> void:
 	open_shop()
+	
+	
+func _on_shop_panel_forge_pressed() -> void:
+	shop_panel.hide()
+	upgrade_panel.load_upgrades(spawner.wave_index)
+	upgrade_panel.show()
+
+func _on_upgrade_panel_shop_pressed() -> void:
+	upgrade_panel.hide()
+	shop_panel.show()
+
+func _on_shop_leave() -> void:
+	shop_panel.hide()
+	upgrade_panel.hide()
+	# 注意：这里不 start_new_wave，也不复位 shop_phase；
+	# 下一波由玩家走出安全区触发
